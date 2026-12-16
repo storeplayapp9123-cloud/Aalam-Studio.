@@ -19,7 +19,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
-public class NewProjectActivity extends AppCompatActivity {
+public class NewProjectActivity extends DesktopActivity {
 
     public static final String EXTRA_PROJECT_TYPE = "project_type";
 
