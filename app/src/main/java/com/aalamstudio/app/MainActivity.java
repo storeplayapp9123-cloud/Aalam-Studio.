@@ -11,10 +11,9 @@ import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
-import androidx.appcompat.app.AppCompatActivity;
 import java.util.List;
 
-public class MainActivity extends AppCompatActivity {
+public class MainActivity extends DesktopActivity {
 
     private FrameLayout panelHome;
     private FrameLayout panelProjects;
