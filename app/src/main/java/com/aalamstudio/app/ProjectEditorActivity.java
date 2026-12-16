@@ -38,7 +38,7 @@ import java.util.Set;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
-public class ProjectEditorActivity extends AppCompatActivity {
+public class ProjectEditorActivity extends DesktopActivity {
 
     public static final String EXTRA_PROJECT_NAME = "project_name";
     public static final String EXTRA_PROJECT_TYPE = "project_type";
