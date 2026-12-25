@@ -818,6 +818,12 @@ public class ProjectEditorActivity extends DesktopActivity {
                 runOk = false; // files added / renamed / deleted -> run again
                 refreshFileTree();
             }
+
+            @Override public void onCreated(File f) {
+                expandAncestors(f);
+                refreshFileTree();
+                openFile(f);   // purani file pehle save hoti hai, phir nayi khulti hai
+            }
         });
         menu.setProject(projectRoot, projectPackage);
     }
