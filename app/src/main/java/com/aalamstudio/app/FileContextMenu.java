@@ -46,6 +46,7 @@ public class FileContextMenu {
         void onRenamed(File oldFile, File newFile); // also used for move (cut/paste)
         void onDeleted(File f);
         void onTreeChanged();                       // refresh the tree UI
+        void onCreated(File f);                     // nayi file bani -> editor mein kholo
     }
 
     private static final int REQ_UPLOAD = 7101;
@@ -53,12 +54,14 @@ public class FileContextMenu {
     private static final int THEME = android.R.style.Theme_DeviceDefault_Dialog_Alert;
 
     private static final String[][] NEW_ITEMS = {
+            {"Kotlin Class", "new_kotlin_class"},
+            {"Kotlin Activity", "new_kotlin_activity"},
             {"Java Class", "new_class"},
             {"Interface", "new_interface"},
             {"Package", "new_package"},
             {"File", "new_file"},
             {"Folder", "new_folder"},
-            {"Activity", "new_activity"},
+            {"Activity (Java)", "new_activity"},
             {"Fragment", "new_fragment"},
             {"Service", "new_service"},
     };
@@ -129,10 +132,12 @@ public class FileContextMenu {
     private void perform(String id, File t) {
         switch (id) {
             case "new": showMenu("New", NEW_ITEMS, t); break;
+            case "new_kotlin_class": ask("New Kotlin Class", "Name (e.g. Player)", "", id, t); break;
+            case "new_kotlin_activity": ask("New Kotlin Activity", "e.g. SettingsActivity", "", id, t); break;
             case "new_class": ask("New Java Class", "Name (e.g. Player)", "", id, t); break;
             case "new_interface": ask("New Interface", "Name (e.g. Movable)", "", id, t); break;
             case "new_package": ask("New Package", "e.g. com.myapp.utils", "", id, t); break;
-            case "new_file": ask("New File", "e.g. notes.txt", "", id, t); break;
+            case "new_file": ask("New File", "e.g. notes.txt ya Player.kt", "", id, t); break;
             case "new_folder": ask("New Folder", "Folder name", "", id, t); break;
             case "new_activity": ask("New Activity", "e.g. SettingsActivity", "", id, t); break;
             case "new_fragment": ask("New Fragment", "e.g. HomeFragment", "", id, t); break;
@@ -178,18 +183,68 @@ public class FileContextMenu {
 
     private void onInput(String id, File t, String text) {
         if (text.isEmpty()) return;
+
+        // naam check: galat naam se galat class / file banne se pehle rok do
+        switch (id) {
+            case "new_class":
+            case "new_interface":
+            case "new_activity":
+            case "new_fragment":
+            case "new_service":
+                if (!validClassName(stripJava(text))) {
+                    toast("Naam galat hai. Sirf letters, numbers, _ (number se shuru nahi)");
+                    return;
+                }
+                break;
+            case "new_kotlin_class":
+            case "new_kotlin_activity":
+                if (!validClassName(stripKt(text))) {
+                    toast("Naam galat hai. Sirf letters, numbers, _ (number se shuru nahi)");
+                    return;
+                }
+                break;
+            case "new_package":
+                if (!text.matches("[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)*")) {
+                    toast("Package naam galat hai (e.g. com.myapp.utils)");
+                    return;
+                }
+                break;
+            case "new_file":
+            case "new_folder":
+                if (text.contains("..") || text.startsWith("/")) {
+                    toast("Naam me '..' ya shuru me '/' nahi ho sakta");
+                    return;
+                }
+                break;
+            default:
+                break;
+        }
+
+        File created = null;
         try {
             switch (id) {
+                case "new_kotlin_class": {
+                    String n = stripKt(text);
+                    created = new File(t, n + ".kt");
+                    createFile(created, pkgLineKt(t) + "class " + n + "\n");
+                    break;
+                }
+                case "new_kotlin_activity": {
+                    String n = stripKt(text);
+                    created = new File(t, n + ".kt");
+                    newKotlinActivity(t, n);
+                    break;
+                }
                 case "new_class": {
                     String n = stripJava(text);
-                    createFile(new File(t, n + ".java"),
-                            pkgLine(t) + "public class " + n + " {\n}\n");
+                    created = new File(t, n + ".java");
+                    createFile(created, pkgLine(t) + "public class " + n + " {\n}\n");
                     break;
                 }
                 case "new_interface": {
                     String n = stripJava(text);
-                    createFile(new File(t, n + ".java"),
-                            pkgLine(t) + "public interface " + n + " {\n}\n");
+                    created = new File(t, n + ".java");
+                    createFile(created, pkgLine(t) + "public interface " + n + " {\n}\n");
                     break;
                 }
                 case "new_package": {
@@ -198,16 +253,35 @@ public class FileContextMenu {
                     d.mkdirs();
                     break;
                 }
-                case "new_file": createFile(new File(t, text), ""); break;
+                case "new_file": {
+                    created = new File(t, text);
+                    createFile(created, starterText(created.getParentFile(), created.getName()));
+                    break;
+                }
                 case "new_folder": {
                     File d = new File(t, text);
                     if (d.exists()) { toast("Folder pehle se hai"); return; }
                     d.mkdirs();
                     break;
                 }
-                case "new_activity": newActivity(t, stripJava(text)); break;
-                case "new_fragment": newFragment(t, stripJava(text)); break;
-                case "new_service": newService(t, stripJava(text)); break;
+                case "new_activity": {
+                    String n = stripJava(text);
+                    created = new File(t, n + ".java");
+                    newActivity(t, n);
+                    break;
+                }
+                case "new_fragment": {
+                    String n = stripJava(text);
+                    created = new File(t, n + ".java");
+                    newFragment(t, n);
+                    break;
+                }
+                case "new_service": {
+                    String n = stripJava(text);
+                    created = new File(t, n + ".java");
+                    newService(t, n);
+                    break;
+                }
                 case "rename": rename(t, text); return;
                 default: return;
             }
@@ -216,6 +290,7 @@ public class FileContextMenu {
             return;
         }
         host.onTreeChanged();
+        if (created != null && created.isFile()) host.onCreated(created);
     }
 
     private void newActivity(File dir, String name) throws IOException {
@@ -228,6 +303,21 @@ public class FileContextMenu {
                 + "        super.onCreate(savedInstanceState);\n"
                 + "        setContentView(R.layout." + layout + ");\n    }\n}\n";
         createFile(new File(dir, name + ".java"), code);
+        createLayout(dir, layout);
+        boolean ok = registerInManifest(dir, "activity", fullName(dir, name));
+        if (!ok) toast("AndroidManifest me <activity> khud add karo");
+    }
+
+    private void newKotlinActivity(File dir, String name) throws IOException {
+        String layout = "activity_" + snake(name.replaceAll("Activity$", ""));
+        String code = pkgLineKt(dir)
+                + (appPackage.isEmpty() ? "" : "import " + appPackage + ".R\n")
+                + "import android.app.Activity\nimport android.os.Bundle\n\n"
+                + "class " + name + " : Activity() {\n"
+                + "    override fun onCreate(savedInstanceState: Bundle?) {\n"
+                + "        super.onCreate(savedInstanceState)\n"
+                + "        setContentView(R.layout." + layout + ")\n    }\n}\n";
+        createFile(new File(dir, name + ".kt"), code);
         createLayout(dir, layout);
         boolean ok = registerInManifest(dir, "activity", fullName(dir, name));
         if (!ok) toast("AndroidManifest me <activity> khud add karo");
@@ -265,15 +355,27 @@ public class FileContextMenu {
         return cur != null ? cur : projectRoot;
     }
 
+    /** Layout hamesha asli res folder mein: Android/app/src/main/res/layout (purane flat project mein res/layout). */
     private void createLayout(File dir, String layoutName) throws IOException {
         if (projectRoot == null) return;
-        File f = new File(platformRoot(dir), "res/layout/" + layoutName + ".xml");
+        File plat = platformRoot(dir);
+        File main = new File(plat, "app/src/main");
+        File layoutDir = main.isDirectory()
+                ? new File(main, "res/layout")
+                : new File(plat, "res/layout");
+        File f = new File(layoutDir, layoutName + ".xml");
         if (f.exists()) return;
         createFile(f, "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n"
                 + "<LinearLayout xmlns:android=\"http://schemas.android.com/apk/res/android\"\n"
                 + "    android:layout_width=\"match_parent\"\n"
                 + "    android:layout_height=\"match_parent\"\n"
-                + "    android:orientation=\"vertical\">\n\n</LinearLayout>\n");
+                + "    android:gravity=\"center\"\n"
+                + "    android:orientation=\"vertical\">\n\n"
+                + "    <TextView\n"
+                + "        android:layout_width=\"wrap_content\"\n"
+                + "        android:layout_height=\"wrap_content\"\n"
+                + "        android:text=\"" + layoutName + "\" />\n\n"
+                + "</LinearLayout>\n");
     }
 
     private boolean registerInManifest(File dir, String tag, String fullName) {
@@ -286,9 +388,11 @@ public class FileContextMenu {
             if (!m.exists()) continue;
             try {
                 String s = readText(m);
+                if (s.contains("\"" + fullName + "\"")) return true; // pehle se registered
                 int i = s.lastIndexOf("</application>");
                 if (i < 0) return false;
-                String add = "    <" + tag + " android:name=\"" + fullName + "\" />\n    ";
+                String add = "    <" + tag + " android:name=\"" + fullName
+                        + "\" android:exported=\"false\" />\n    ";
                 writeText(m, s.substring(0, i) + add + s.substring(i));
                 return true;
             } catch (IOException e) {
@@ -311,6 +415,9 @@ public class FileContextMenu {
         if (!t.renameTo(dest)) { toast("Rename fail"); return; }
         host.onRenamed(t, dest);
         host.onTreeChanged();
+        if (dest.isFile() && (name.endsWith(".java") || name.endsWith(".kt"))) {
+            toast("Yaad rakho: file ke andar class ka naam bhi badlo, aur manifest me bhi");
+        }
     }
 
     // ================= clipboard / copy / delete =================
@@ -453,6 +560,10 @@ public class FileContextMenu {
 
     // ================= helpers =================
 
+    private boolean validClassName(String s) {
+        return s.matches("[A-Za-z_][A-Za-z0-9_]*");
+    }
+
     private String packageOf(File dir) {
         String p = dir.getAbsolutePath().replace('\\', '/');
         int i = p.indexOf("/java/");
@@ -462,6 +573,18 @@ public class FileContextMenu {
     private String pkgLine(File dir) {
         String p = packageOf(dir);
         return p.isEmpty() ? "" : "package " + p + ";\n\n";
+    }
+
+    private String pkgLineKt(File dir) {
+        String p = packageOf(dir);
+        return p.isEmpty() ? "" : "package " + p + "\n\n";
+    }
+
+    /** Nayi .kt / .java file me package line pehle se daal do. */
+    private String starterText(File dir, String name) {
+        if (name.endsWith(".kt")) return pkgLineKt(dir);
+        if (name.endsWith(".java")) return pkgLine(dir);
+        return "";
     }
 
     private String fullName(File dir, String cls) {
@@ -475,6 +598,10 @@ public class FileContextMenu {
 
     private String stripJava(String s) {
         return s.endsWith(".java") ? s.substring(0, s.length() - 5) : s;
+    }
+
+    private String stripKt(String s) {
+        return s.endsWith(".kt") ? s.substring(0, s.length() - 3) : s;
     }
 
     private String snake(String s) {
