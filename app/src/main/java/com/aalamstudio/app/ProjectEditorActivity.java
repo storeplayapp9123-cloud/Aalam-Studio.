@@ -174,6 +174,7 @@ public class ProjectEditorActivity extends DesktopActivity {
 
         setupTabs();
         setupProjectFolder();
+        if (AalamEngine.isEngineProject(this, projectName)) AalamEngine.ensureScene(projectRoot);
         setupLivePreview();
         setupContextMenu();
         setupEditorWatcher();
@@ -1242,6 +1243,7 @@ public class ProjectEditorActivity extends DesktopActivity {
 
     private void runProjectCheck() {
         saveCurrentFile();
+        if (AalamEngine.isEngineProject(this, projectName)) { runOnEngine(); return; }
 
         LinearLayout buildLogPanel = findViewById(R.id.buildLogPanel);
         TextView buildLogText = findViewById(R.id.buildLogText);
@@ -1275,8 +1277,21 @@ public class ProjectEditorActivity extends DesktopActivity {
         buildLogText.setText(sb.toString());
     }
 
+    /** 3D project: scene.json Aalam Game Engine ko bhejo. */
+    private void runOnEngine() {
+        findViewById(R.id.buildLogPanel).setVisibility(View.VISIBLE);
+        TextView log = findViewById(R.id.buildLogText);
+        log.setText(AalamEngine.run(this, projectRoot));
+    }
+
     /** Preview tab: only works after a successful Run. */
     private void openPreviewTab() {
+        if (AalamEngine.isEngineProject(this, projectName)) {
+            saveCurrentFile();
+            runOnEngine();
+            selectTab(tabCodeView);
+            return;
+        }
         if (!runOk) {
             LinearLayout buildLogPanel = findViewById(R.id.buildLogPanel);
             TextView buildLogText = findViewById(R.id.buildLogText);
