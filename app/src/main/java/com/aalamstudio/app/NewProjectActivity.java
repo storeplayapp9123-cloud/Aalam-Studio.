@@ -241,10 +241,14 @@ public class NewProjectActivity extends DesktopActivity {
             getSharedPreferences("aalam_project_meta", MODE_PRIVATE)
                     .edit().putString(name + "::orientation", orientationValue).apply();
 
+            boolean engine3d = projectType.equals("3D Experience")
+                    || (projectType.equals("Game") && selectedGameType.equals("3D"));
+            AalamEngine.markProject(this, name, engine3d);
+
             Project project = new Project(name, pkg, projectType, detail, finalLanguage, platformText, System.currentTimeMillis());
             ProjectStore.addProject(this, project);
 
-            if (!selectedPlatform.equals("Android") || !isLangReady(finalLanguage)) {
+            if (!engine3d && (!selectedPlatform.equals("Android") || !isLangReady(finalLanguage))) {
                 Toast.makeText(this, "Abhi sirf Android + Java build hota hai. Project ban jayega, par build baad me.",
                         Toast.LENGTH_LONG).show();
             }
