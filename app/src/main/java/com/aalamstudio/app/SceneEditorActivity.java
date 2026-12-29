@@ -68,11 +68,11 @@ public class SceneEditorActivity extends DesktopActivity {
         center.addView(assets, new LinearLayout.LayoutParams(-1, dp(56)));
 
         LinearLayout body = new LinearLayout(this);
-        body.addView(leftPane = scroll(left), new LinearLayout.LayoutParams(Math.round(u(312)), -1));
-        body.addView(center, new LinearLayout.LayoutParams(0, -1, 1f));
-        body.addView(rightPane = scroll(props), new LinearLayout.LayoutParams(Math.round(u(337)), -1));
+        body.addView(leftPane = scroll(left), new LinearLayout.LayoutParams(0, -1, 312f));
+        body.addView(center, new LinearLayout.LayoutParams(0, -1, 1023f));
+        body.addView(rightPane = scroll(props), new LinearLayout.LayoutParams(0, -1, 337f));
 
-        page.addView(chrome = new Chrome(this), new LinearLayout.LayoutParams(-1, Math.round(u(150))));
+        page.addView(chrome = new Chrome(this), new LinearLayout.LayoutParams(-1, -2));
         page.addView(body, new LinearLayout.LayoutParams(-1, 0, 1f));
         setContentView(page);
         selectTool(0);
@@ -154,6 +154,18 @@ public class SceneEditorActivity extends DesktopActivity {
         if (selected < 0) return;
         JSONObject o = objects.optJSONObject(selected);
         put(o, "physics", "dynamic".equals(o.optString("physics")) ? "static" : "dynamic");
+    }
+
+    /** Status bar aur navigation buttons chhupao (swipe se thodi der ke liye dikhte hain). */
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (!hasFocus) return;
+        getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_FULLSCREEN);
+        getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_FULLSCREEN
+                | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                | View.SYSTEM_UI_FLAG_LAYOUT_STABLE);
     }
 
     @Override
@@ -314,9 +326,6 @@ public class SceneEditorActivity extends DesktopActivity {
         return Math.round(v * getResources().getDisplayMetrics().density);
     }
 
-    /** Photo ki chaudai 1672 hai; har naap usi ke hisab se. */
-    private float u(float v) { return v * getResources().getDisplayMetrics().widthPixels / 1672f; }
-
     private void choose(String[] items, Runnable[] actions) {
         new android.app.AlertDialog.Builder(this)
                 .setItems(items, (d, i) -> actions[i].run()).show();
@@ -328,8 +337,20 @@ public class SceneEditorActivity extends DesktopActivity {
         private final java.util.List<android.graphics.RectF> areas = new java.util.ArrayList<>();
         private final java.util.List<Runnable> taps = new java.util.ArrayList<>();
         private Canvas c;
+        private android.graphics.Bitmap logo;
 
-        Chrome(Context context) { super(context); }
+        Chrome(Context context) {
+            super(context);
+            int id = getResources().getIdentifier("aalam_logo", "drawable", getPackageName());
+            if (id != 0) logo = android.graphics.BitmapFactory.decodeResource(getResources(), id);
+            p.setFilterBitmap(true);
+        }
+
+        @Override
+        protected void onMeasure(int widthSpec, int heightSpec) {
+            int w = MeasureSpec.getSize(widthSpec);
+            setMeasuredDimension(w, Math.round(w * 150 / 1672f));
+        }
 
         private void hit(float x1, float y1, float x2, float y2, Runnable r) {
             areas.add(new android.graphics.RectF(x1, y1, x2, y2));
@@ -397,14 +418,13 @@ public class SceneEditorActivity extends DesktopActivity {
             areas.clear();
             taps.clear();
             c.save();
-            c.scale(u(1), u(1));
+            c.scale(getWidth() / 1672f, getWidth() / 1672f);
             int ink = 0xFFE5E7EB, dim = 0xFF8B93A7, panel = 0xFF1B202C;
             box(0, 0, 1672, 150, 0xFF10131C);
 
             // logo + title
-            p.setColor(0xFF8B5CF6);
-            shape(true, 42, 13, 63, 47, 52, 47, 42, 30, 32, 47, 22, 47);
-            text("3D Game Editor", 79, 39, 23, 0xFFFFFFFF, true);
+            if (logo != null) c.drawBitmap(logo, null, new android.graphics.RectF(16, 5, 66, 55), p);
+            text("Aalam Game Engine", 76, 38, 21, 0xFFFFFFFF, true);
 
             String[] names = {"File", "Edit", "Assets", "GameObject", "Component", "Window", "Help"};
             float[] at = {295, 374, 453, 544, 681, 806, 908};
@@ -433,14 +453,6 @@ public class SceneEditorActivity extends DesktopActivity {
             shape(false, 1437, 25, 1443, 19, 1449, 25);
             text("Export", 1466, 36, 18, 0xFFFFFFFF, true);
             hit(1416, 0, 1528, 60, SceneEditorActivity.this::export);
-            pen(ink, 2.5f);
-            c.drawLine(1549, 30, 1566, 30, p);
-            c.drawRect(1592, 22, 1608, 38, p);
-            c.drawLine(1635, 22, 1651, 38, p);
-            c.drawLine(1651, 22, 1635, 38, p);
-            hit(1540, 0, 1576, 60, () -> moveTaskToBack(true));
-            hit(1580, 0, 1620, 60, () -> { toggle(leftPane); toggle(rightPane); });
-            hit(1624, 0, 1672, 60, SceneEditorActivity.this::finish);
 
             // Hierarchy + search
             box(0, 62, 308, 150, panel);
@@ -556,7 +568,7 @@ public class SceneEditorActivity extends DesktopActivity {
         @Override
         public boolean onTouchEvent(MotionEvent e) {
             if (e.getAction() == MotionEvent.ACTION_UP) {
-                float x = e.getX() / u(1), y = e.getY() / u(1);
+                float k = 1672f / getWidth(), x = e.getX() * k, y = e.getY() * k;
                 for (int i = 0; i < areas.size(); i++) {
                     if (areas.get(i).contains(x, y)) {
                         taps.get(i).run();
