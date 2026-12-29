@@ -192,6 +192,17 @@ public class ProjectEditorActivity extends DesktopActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        // Scene Editor se lautne par scene.json dobara padho, warna purana text upar likh jayega
+        if (AalamEngine.isEngineProject(this, projectName)
+                && currentFile != null && currentFile.getName().equals("scene.json")) {
+            try {
+                loadingFile = true;
+                codeEditorText.setText(readText(currentFile));
+            } catch (IOException ignored) {
+            } finally {
+                loadingFile = false;
+            }
+        }
         if (previewLaunched) {              // came back from the preview (Back button)
             previewLaunched = false;
             if (tabCodeView != null) selectTab(tabCodeView);
@@ -1653,7 +1664,13 @@ public class ProjectEditorActivity extends DesktopActivity {
         for (TextView tab : allTabs) {
             tab.setOnClickListener(v -> {
                 selectTab(tab);
-                if (tab == tabPreviewView) {
+                if (tab == tabDesign && AalamEngine.isEngineProject(this, projectName)) {
+                    saveCurrentFile();
+                    Intent i = new Intent(this, SceneEditorActivity.class);
+                    i.putExtra(SceneEditorActivity.EXTRA_ROOT, projectRoot.getAbsolutePath());
+                    startActivity(i);
+                    selectTab(tabCodeView);
+                } else if (tab == tabPreviewView) {
                     openPreviewTab();
                 } else if (tab != tabCodeView) {
                     Toast.makeText(this, tab.getText() + " view - coming soon", Toast.LENGTH_SHORT).show();
