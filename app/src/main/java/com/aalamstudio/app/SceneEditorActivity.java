@@ -34,7 +34,7 @@ public class SceneEditorActivity extends DesktopActivity {
     private MapView map;
     private View leftPane, rightPane;
     private final java.util.ArrayDeque<String> undo = new java.util.ArrayDeque<>(), redo = new java.util.ArrayDeque<>();
-    private final Button[] toolButtons = new Button[4];
+    private View chrome;
     private int tool = 0;
 
     @Override
@@ -50,50 +50,7 @@ public class SceneEditorActivity extends DesktopActivity {
         LinearLayout page = column();
         page.setBackgroundColor(0xFF12151F);
 
-        LinearLayout top = bar(0xFF12151F);
-        TextView title = label("  \u25B2 3D Game Editor   ");
-        title.setTextSize(14);
-        title.setTextColor(0xFFFFFFFF);
-        top.addView(title);
-        menu(top, "File", new String[]{"Save", "Export", "Close"},
-                new Runnable[]{this::saveToast, this::export, this::finish});
-        menu(top, "Edit", new String[]{"Undo", "Redo", "Duplicate", "Delete"},
-                new Runnable[]{() -> history(undo, redo), () -> history(redo, undo), this::duplicate, this::delete});
-        menu(top, "Assets", new String[]{"Models (bhaag 4 me)"}, new Runnable[]{() -> toast("Assets panel baad ke bhaag me")});
-        menu(top, "GameObject", new String[]{"Cube", "Sphere", "Plane"},
-                new Runnable[]{() -> add("cube"), () -> add("sphere"), () -> add("plane")});
-        menu(top, "Component", new String[]{"Physics on/off"}, new Runnable[]{this::togglePhysics});
-        menu(top, "Window", new String[]{"Hierarchy", "Inspector"},
-                new Runnable[]{() -> toggle(leftPane), () -> toggle(rightPane)});
-        menu(top, "Help", new String[]{"Kaise chalayein"}, new Runnable[]{() ->
-                toast("Khali jagah ghaseeto: camera. Do ungli: zoom. Tool chun kar object ghaseeto.")});
-        top.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1f));
-        top.addView(colored("\u25B6 Play", 0xFF1677FF, this::play));
-        top.addView(colored("\u25A3 Build", 0xFF2A3042, () -> toast("Compiler me 3D game build abhi nahi juda")));
-        top.addView(colored("\u2912 Export", 0xFF7C3AED, this::export));
-        top.addView(colored("\u2715", 0xFF12151F, this::finish));
-
-        LinearLayout tools = bar(0xFF1B2030);
-        String[] icons = {"\u2196", "\u2725", "\u27F3", "\u2922"};
-        for (int i = 0; i < 4; i++) {
-            final int t = i;
-            toolButtons[i] = colored(icons[i], 0xFF1B2030, () -> selectTool(t));
-            tools.addView(toolButtons[i]);
-        }
-        tools.addView(colored("\u25A2 Top", 0xFF1B2030, () -> map.view(0, 1.4)));
-        tools.addView(colored("\u2302 Reset", 0xFF1B2030, () -> map.view(0.6, 0.55)));
-        tools.addView(colored("\u25A6 Grid", 0xFF1B2030, () -> { map.grid = !map.grid; map.invalidate(); }));
-        tools.addView(colored("\u2600 Shade", 0xFF1B2030, () -> { map.shaded = !map.shaded; map.invalidate(); }));
-        tools.addView(colored("\u2752 Cube", 0xFF1B2030, () -> add("cube")));
-        tools.addView(colored("\u21B6", 0xFF1B2030, () -> history(undo, redo)));
-        tools.addView(colored("\u21B7", 0xFF1B2030, () -> history(redo, undo)));
-
-        LinearLayout tabs = bar(0xFF12151F);
-        tabs.addView(colored("\u25A3 Scene", 0xFF1B4F9C, () -> map.invalidate()));
-        tabs.addView(colored("\u25B6 Game", 0xFF12151F, this::play));
-
         LinearLayout left = column();
-        left.addView(label("  Hierarchy"));
         list = column();
         left.addView(list);
 
@@ -107,48 +64,19 @@ public class SceneEditorActivity extends DesktopActivity {
         assets.addView(button("\u25B1 Plane", v -> add("plane")));
 
         LinearLayout center = column();
-        center.addView(tools, new LinearLayout.LayoutParams(-1, dp(40)));
-        center.addView(tabs, new LinearLayout.LayoutParams(-1, dp(34)));
         center.addView(map, new LinearLayout.LayoutParams(-1, 0, 1f));
         center.addView(assets, new LinearLayout.LayoutParams(-1, dp(56)));
 
         LinearLayout body = new LinearLayout(this);
-        body.addView(leftPane = scroll(left), new LinearLayout.LayoutParams(dp(160), -1));
+        body.addView(leftPane = scroll(left), new LinearLayout.LayoutParams(Math.round(u(312)), -1));
         body.addView(center, new LinearLayout.LayoutParams(0, -1, 1f));
-        body.addView(rightPane = scroll(props), new LinearLayout.LayoutParams(dp(220), -1));
+        body.addView(rightPane = scroll(props), new LinearLayout.LayoutParams(Math.round(u(337)), -1));
 
-        page.addView(top, new LinearLayout.LayoutParams(-1, dp(46)));
+        page.addView(chrome = new Chrome(this), new LinearLayout.LayoutParams(-1, Math.round(u(150))));
         page.addView(body, new LinearLayout.LayoutParams(-1, 0, 1f));
         setContentView(page);
         selectTool(0);
         refresh();
-    }
-
-    private LinearLayout bar(int color) {
-        LinearLayout l = new LinearLayout(this);
-        l.setBackgroundColor(color);
-        l.setGravity(android.view.Gravity.CENTER_VERTICAL);
-        return l;
-    }
-
-    private Button colored(String text, int color, Runnable action) {
-        Button b = button(text, v -> action.run());
-        b.setBackgroundColor(color);
-        b.setMinWidth(0);
-        b.setMinimumWidth(0);
-        b.setPadding(dp(11), 0, dp(11), 0);
-        return b;
-    }
-
-    private void menu(LinearLayout bar, String name, String[] items, Runnable[] actions) {
-        Button b = colored(name + " \u25BE", 0xFF12151F, () -> { });
-        b.setOnClickListener(v -> {
-            android.widget.PopupMenu m = new android.widget.PopupMenu(this, v);
-            for (int i = 0; i < items.length; i++) m.getMenu().add(0, i, i, items[i]);
-            m.setOnMenuItemClickListener(item -> { actions[item.getItemId()].run(); return true; });
-            m.show();
-        });
-        bar.addView(b);
     }
 
     private void toast(String text) { Toast.makeText(this, text, Toast.LENGTH_SHORT).show(); }
@@ -161,7 +89,7 @@ public class SceneEditorActivity extends DesktopActivity {
 
     private void selectTool(int t) {
         tool = t;
-        for (int i = 0; i < 4; i++) toolButtons[i].setBackgroundColor(i == t ? 0xFF1677FF : 0xFF1B2030);
+        if (chrome != null) chrome.invalidate();
     }
 
     private void export() {
@@ -384,6 +312,260 @@ public class SceneEditorActivity extends DesktopActivity {
 
     private int dp(int v) {
         return Math.round(v * getResources().getDisplayMetrics().density);
+    }
+
+    /** Photo ki chaudai 1672 hai; har naap usi ke hisab se. */
+    private float u(float v) { return v * getResources().getDisplayMetrics().widthPixels / 1672f; }
+
+    private void choose(String[] items, Runnable[] actions) {
+        new android.app.AlertDialog.Builder(this)
+                .setItems(items, (d, i) -> actions[i].run()).show();
+    }
+
+    /** Upar ka poora hissa: menu bar, toolbar, Hierarchy search, Scene/Game, Inspector. */
+    private class Chrome extends View {
+        private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final java.util.List<android.graphics.RectF> areas = new java.util.ArrayList<>();
+        private final java.util.List<Runnable> taps = new java.util.ArrayList<>();
+        private Canvas c;
+
+        Chrome(Context context) { super(context); }
+
+        private void hit(float x1, float y1, float x2, float y2, Runnable r) {
+            areas.add(new android.graphics.RectF(x1, y1, x2, y2));
+            taps.add(r);
+        }
+
+        private void box(float x1, float y1, float x2, float y2, int color) {
+            p.setStyle(Paint.Style.FILL);
+            p.setColor(color);
+            c.drawRoundRect(new android.graphics.RectF(x1, y1, x2, y2), 6, 6, p);
+        }
+
+        private void text(String t, float x, float y, float size, int color, boolean bold) {
+            p.setStyle(Paint.Style.FILL);
+            p.setColor(color);
+            p.setTextSize(size);
+            p.setTypeface(bold ? android.graphics.Typeface.DEFAULT_BOLD : android.graphics.Typeface.DEFAULT);
+            c.drawText(t, x, y, p);
+        }
+
+        private void pen(int color, float width) {
+            p.setStyle(Paint.Style.STROKE);
+            p.setStrokeWidth(width);
+            p.setStrokeCap(Paint.Cap.ROUND);
+            p.setStrokeJoin(Paint.Join.ROUND);
+            p.setColor(color);
+        }
+
+        private void shape(boolean fill, float... v) {
+            android.graphics.Path path = new android.graphics.Path();
+            path.moveTo(v[0], v[1]);
+            for (int i = 2; i < v.length; i += 2) path.lineTo(v[i], v[i + 1]);
+            if (fill) {
+                path.close();
+                p.setStyle(Paint.Style.FILL);
+            }
+            c.drawPath(path, p);
+        }
+
+        private void cube(float x, float y, float r, int color) {
+            pen(color, 2.5f);
+            shape(false, x, y - r, x + r, y - r / 2, x + r, y + r / 2, x, y + r, x - r, y + r / 2, x - r, y - r / 2, x, y - r);
+            shape(false, x - r, y - r / 2, x, y, x + r, y - r / 2);
+            shape(false, x, y, x, y + r);
+        }
+
+        private void arc(float x, float y, float r, float start, float sweep) {
+            c.drawArc(new android.graphics.RectF(x - r, y - r, x + r, y + r), start, sweep, false, p);
+        }
+
+        private void sun(float x, float y, boolean fill, int color) {
+            pen(color, 2.5f);
+            if (fill) p.setStyle(Paint.Style.FILL_AND_STROKE);
+            c.drawCircle(x, y, 6, p);
+            for (int i = 0; i < 8; i++) {
+                double a = i * Math.PI / 4;
+                c.drawLine(x + (float) Math.cos(a) * 10, y + (float) Math.sin(a) * 10,
+                        x + (float) Math.cos(a) * 13, y + (float) Math.sin(a) * 13, p);
+            }
+        }
+
+        @Override
+        protected void onDraw(Canvas canvas) {
+            c = canvas;
+            areas.clear();
+            taps.clear();
+            c.save();
+            c.scale(u(1), u(1));
+            int ink = 0xFFE5E7EB, dim = 0xFF8B93A7, panel = 0xFF1B202C;
+            box(0, 0, 1672, 150, 0xFF10131C);
+
+            // logo + title
+            p.setColor(0xFF8B5CF6);
+            shape(true, 42, 13, 63, 47, 52, 47, 42, 30, 32, 47, 22, 47);
+            text("3D Game Editor", 79, 39, 23, 0xFFFFFFFF, true);
+
+            String[] names = {"File", "Edit", "Assets", "GameObject", "Component", "Window", "Help"};
+            float[] at = {295, 374, 453, 544, 681, 806, 908};
+            for (int i = 0; i < names.length; i++) {
+                text(names[i], at[i], 36, 17, ink, true);
+                float x = at[i] + p.measureText(names[i]) + 8;
+                pen(ink, 2);
+                shape(false, x, 28, x + 4, 33, x + 8, 28);
+                final int m = i;
+                hit(at[i] - 10, 0, x + 14, 60, () -> open(m));
+            }
+
+            box(1168, 8, 1286, 52, 0xFF0B6BFF);
+            p.setColor(0xFFFFFFFF);
+            shape(true, 1190, 19, 1210, 30, 1190, 41);
+            text("Play", 1226, 36, 18, 0xFFFFFFFF, true);
+            hit(1168, 0, 1286, 60, SceneEditorActivity.this::play);
+            box(1296, 8, 1407, 52, 0xFF2A3040);
+            cube(1325, 30, 13, 0xFFFFFFFF);
+            text("Build", 1350, 36, 18, 0xFFFFFFFF, true);
+            hit(1296, 0, 1407, 60, () -> toast("Build abhi nahi juda"));
+            box(1416, 8, 1528, 52, 0xFF6D35E8);
+            pen(0xFFFFFFFF, 3);
+            shape(false, 1433, 31, 1433, 40, 1453, 40, 1453, 31);
+            shape(false, 1443, 33, 1443, 20);
+            shape(false, 1437, 25, 1443, 19, 1449, 25);
+            text("Export", 1466, 36, 18, 0xFFFFFFFF, true);
+            hit(1416, 0, 1528, 60, SceneEditorActivity.this::export);
+            pen(ink, 2.5f);
+            c.drawLine(1549, 30, 1566, 30, p);
+            c.drawRect(1592, 22, 1608, 38, p);
+            c.drawLine(1635, 22, 1651, 38, p);
+            c.drawLine(1651, 22, 1635, 38, p);
+            hit(1540, 0, 1576, 60, () -> moveTaskToBack(true));
+            hit(1580, 0, 1620, 60, () -> { toggle(leftPane); toggle(rightPane); });
+            hit(1624, 0, 1672, 60, SceneEditorActivity.this::finish);
+
+            // Hierarchy + search
+            box(0, 62, 308, 150, panel);
+            p.setColor(ink);
+            c.drawCircle(26, 76, 4, p);
+            pen(ink, 3);
+            shape(false, 17, 82, 35, 82);
+            shape(false, 26, 82, 26, 88, 20, 96);
+            shape(false, 26, 88, 32, 96);
+            text("Hierarchy", 47, 90, 17, ink, true);
+            box(11, 109, 299, 141, 0xFF0D1018);
+            pen(ink, 2.5f);
+            c.drawCircle(28, 124, 6, p);
+            c.drawLine(33, 129, 37, 133, p);
+            text("Search GameObjects...", 54, 131, 16, dim, false);
+
+            // toolbar
+            box(316, 62, 1330, 108, panel);
+            box(323 + (tool == 0 ? 0 : tool == 1 ? 65 : tool == 2 ? 130 : 193), 65,
+                    375 + (tool == 0 ? 0 : tool == 1 ? 65 : tool == 2 ? 130 : 193), 105, 0xFF1565D8);
+            pen(0x22FFFFFF, 1);
+            for (float x : new float[]{443, 636, 702, 769, 835, 907, 980, 1082}) c.drawLine(x, 66, x, 104, p);
+            p.setColor(0xFFFFFFFF);
+            shape(true, 341, 72, 357, 87, 349, 87, 354, 96, 349, 98, 345, 89, 341, 94);
+            pen(ink, 2.5f);
+            shape(false, 399, 85, 425, 85);
+            shape(false, 412, 72, 412, 98);
+            shape(false, 408, 76, 412, 72, 416, 76);
+            shape(false, 408, 94, 412, 98, 416, 94);
+            shape(false, 403, 81, 399, 85, 403, 89);
+            shape(false, 421, 81, 425, 85, 421, 89);
+            arc(476, 85, 10, 20, 310);
+            shape(false, 488, 75, 486, 82, 480, 80);
+            shape(false, 529, 74, 551, 96);
+            shape(false, 551, 74, 529, 96);
+            shape(false, 529, 81, 529, 74, 536, 74);
+            shape(false, 544, 74, 551, 74, 551, 81);
+            shape(false, 551, 89, 551, 96, 544, 96);
+            shape(false, 536, 96, 529, 96, 529, 89);
+            c.drawRect(591, 74, 613, 96, p);
+            p.setColor(0xFFC3C8D4);
+            shape(true, 657, 84, 669, 74, 681, 84, 681, 96, 673, 96, 673, 89, 665, 89, 665, 96, 657, 96);
+            shape(true, 724, 74, 735, 74, 739, 79, 748, 79, 748, 96, 724, 96);
+            box(731, 84, 741, 92, panel);
+            sun(802, 85, false, ink);
+            sun(869, 85, true, 0xFFC3C8D4);
+            cube(942, 85, 13, ink);
+            pen(dim, 3);
+            shape(false, 1010, 78, 1004, 84, 1010, 90);
+            shape(false, 1004, 84, 1018, 84, 1026, 88, 1026, 94);
+            pen(dim, 2);
+            c.drawLine(1041, 89, 1048, 96, p);
+            c.drawLine(1048, 89, 1041, 96, p);
+            pen(ink, 3);
+            shape(false, 1114, 77, 1108, 83, 1114, 89);
+            shape(false, 1108, 83, 1122, 83, 1129, 87, 1129, 95);
+            pen(dim, 3);
+            shape(false, 1183, 77, 1189, 83, 1183, 89);
+            shape(false, 1189, 83, 1175, 83, 1170, 87, 1170, 95);
+            float[] starts = {323, 388, 453, 516};
+            for (int i = 0; i < 4; i++) {
+                final int t = i;
+                hit(starts[i], 62, starts[i] + 55, 108, () -> selectTool(t));
+            }
+            hit(575, 62, 636, 108, () -> map.view(0, 1.4));
+            hit(636, 62, 702, 108, () -> map.view(0.6, 0.55));
+            hit(702, 62, 769, 108, () -> { map.grid = !map.grid; map.invalidate(); });
+            hit(769, 62, 907, 108, () -> { map.shaded = !map.shaded; map.invalidate(); });
+            hit(907, 62, 980, 108, () -> add("cube"));
+            hit(980, 62, 1060, 108, () -> history(undo, redo));
+            hit(1090, 62, 1150, 108, () -> history(undo, redo));
+            hit(1150, 62, 1210, 108, () -> history(redo, undo));
+
+            // Scene / Game tabs
+            box(316, 112, 1330, 150, panel);
+            box(316, 112, 430, 150, 0xFF17457F);
+            cube(336, 130, 11, 0xFFFFFFFF);
+            text("Scene", 357, 136, 16, 0xFFFFFFFF, true);
+            box(453, 123, 475, 138, ink);
+            text("Game", 485, 136, 16, ink, true);
+            hit(436, 112, 540, 150, SceneEditorActivity.this::play);
+            pen(dim, 2.5f);
+            c.drawLine(1305, 124, 1317, 136, p);
+            c.drawLine(1317, 124, 1305, 136, p);
+            hit(1285, 112, 1330, 150, SceneEditorActivity.this::finish);
+
+            // Inspector
+            box(1337, 62, 1672, 106, panel);
+            box(1337, 108, 1468, 150, 0xFF262C3B);
+            cube(1360, 124, 11, 0xFF3B9BFF);
+            text("Inspector", 1382, 130, 17, ink, true);
+            pen(dim, 2.5f);
+            c.drawLine(1644, 118, 1656, 130, p);
+            c.drawLine(1656, 118, 1644, 130, p);
+            hit(1625, 108, 1672, 150, () -> toggle(rightPane));
+            c.restore();
+        }
+
+        private void open(int menu) {
+            if (menu == 0) choose(new String[]{"Save", "Export", "Close"}, new Runnable[]{
+                    SceneEditorActivity.this::saveToast, SceneEditorActivity.this::export, SceneEditorActivity.this::finish});
+            else if (menu == 1) choose(new String[]{"Undo", "Redo", "Duplicate", "Delete"}, new Runnable[]{
+                    () -> history(undo, redo), () -> history(redo, undo),
+                    SceneEditorActivity.this::duplicate, SceneEditorActivity.this::delete});
+            else if (menu == 3) choose(new String[]{"Cube", "Sphere", "Plane"}, new Runnable[]{
+                    () -> add("cube"), () -> add("sphere"), () -> add("plane")});
+            else if (menu == 4) togglePhysics();
+            else if (menu == 5) choose(new String[]{"Hierarchy", "Inspector"}, new Runnable[]{
+                    () -> toggle(leftPane), () -> toggle(rightPane)});
+            else toast(menu == 2 ? "Assets baad me" : "Ghaseeto: camera, do ungli: zoom");
+        }
+
+        @Override
+        public boolean onTouchEvent(MotionEvent e) {
+            if (e.getAction() == MotionEvent.ACTION_UP) {
+                float x = e.getX() / u(1), y = e.getY() / u(1);
+                for (int i = 0; i < areas.size(); i++) {
+                    if (areas.get(i).contains(x, y)) {
+                        taps.get(i).run();
+                        break;
+                    }
+                }
+            }
+            return true;
+        }
     }
 
     /** 3D view: khali jagah ghaseeto to camera ghoome, object ghaseeto to wo khiske. */
