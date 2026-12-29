@@ -57,15 +57,8 @@ public class SceneEditorActivity extends DesktopActivity {
         map = new MapView(this);
         props = column();
 
-        LinearLayout assets = new LinearLayout(this);
-        assets.setBackgroundColor(0xFF1B2030);
-        assets.addView(button("\u25A0 Cube", v -> add("cube")));
-        assets.addView(button("\u25CF Sphere", v -> add("sphere")));
-        assets.addView(button("\u25B1 Plane", v -> add("plane")));
-
         LinearLayout center = column();
         center.addView(map, new LinearLayout.LayoutParams(-1, 0, 1f));
-        center.addView(assets, new LinearLayout.LayoutParams(-1, dp(56)));
 
         LinearLayout body = new LinearLayout(this);
         body.addView(leftPane = scroll(left), new LinearLayout.LayoutParams(0, -1, 312f));
@@ -74,6 +67,7 @@ public class SceneEditorActivity extends DesktopActivity {
 
         page.addView(chrome = new Chrome(this), new LinearLayout.LayoutParams(-1, -2));
         page.addView(body, new LinearLayout.LayoutParams(-1, 0, 1f));
+        page.addView(new BottomPanel(this), new LinearLayout.LayoutParams(-1, -2));
         setContentView(page);
         selectTool(0);
         refresh();
