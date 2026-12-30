@@ -35,6 +35,7 @@ public class SceneEditorActivity extends DesktopActivity {
     private View leftPane, rightPane;
     private final java.util.ArrayDeque<String> undo = new java.util.ArrayDeque<>(), redo = new java.util.ArrayDeque<>();
     private View chrome;
+    private BottomPanel bottom;
     private int tool = 0;
 
     @Override
@@ -67,13 +68,28 @@ public class SceneEditorActivity extends DesktopActivity {
 
         page.addView(chrome = new Chrome(this), new LinearLayout.LayoutParams(-1, -2));
         page.addView(body, new LinearLayout.LayoutParams(-1, 0, 1f));
-        page.addView(new BottomPanel(this), new LinearLayout.LayoutParams(-1, -2));
+        page.addView(bottom = new BottomPanel(this), new LinearLayout.LayoutParams(-1, -2));
         setContentView(page);
         selectTool(0);
         refresh();
     }
 
-    private void toast(String text) { Toast.makeText(this, text, Toast.LENGTH_SHORT).show(); }
+    void toast(String text) {
+        Toast.makeText(this, text, Toast.LENGTH_SHORT).show();
+        if (bottom != null) bottom.log(text);
+    }
+
+    // BottomPanel ke liye
+    File root() { return root; }
+    JSONObject scene() { return scene; }
+    JSONObject current() { return selected < 0 ? null : objects.optJSONObject(selected); }
+    void commit() { refresh(); save(); }
+
+    void addItem(String type, String color) {
+        add(type);
+        try { current().put("color", color); } catch (Exception ignored) { }
+        commit();
+    }
 
     private void saveToast() { if (save()) toast("Saved"); }
 
@@ -107,7 +123,7 @@ public class SceneEditorActivity extends DesktopActivity {
     }
 
     /** Har badlav se pehle bulao. */
-    private void remember() {
+    void remember() {
         undo.push(scene.toString());
         if (undo.size() > 50) undo.removeLast();
         redo.clear();
@@ -145,7 +161,7 @@ public class SceneEditorActivity extends DesktopActivity {
     }
 
     /** Download kiya hua model player par ya scene me lagata hai. */
-    private void useModel(String file, boolean asPlayer) {
+    void useModel(String file, boolean asPlayer) {
         try {
             remember();
             if (asPlayer) {
@@ -166,7 +182,7 @@ public class SceneEditorActivity extends DesktopActivity {
         }
     }
 
-    private void togglePhysics() {
+    void togglePhysics() {
         if (selected < 0) return;
         JSONObject o = objects.optJSONObject(selected);
         put(o, "physics", "dynamic".equals(o.optString("physics")) ? "static" : "dynamic");
@@ -255,6 +271,7 @@ public class SceneEditorActivity extends DesktopActivity {
         }
         showProps();
         map.invalidate();
+        if (bottom != null) bottom.invalidate();
     }
 
     private void showProps() {
