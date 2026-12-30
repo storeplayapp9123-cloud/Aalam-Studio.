@@ -144,6 +144,28 @@ public class SceneEditorActivity extends DesktopActivity {
         refresh();
     }
 
+    /** Download kiya hua model player par ya scene me lagata hai. */
+    private void useModel(String file, boolean asPlayer) {
+        try {
+            remember();
+            if (asPlayer) {
+                JSONObject p = scene.optJSONObject("player");
+                if (p == null) p = new JSONObject().put("position",
+                        new JSONArray().put(0).put(1).put(3));
+                scene.put("player", p.put("model", file));
+            } else {
+                objects.put(new JSONObject().put("type", "model").put("file", file)
+                        .put("position", new JSONArray().put(0).put(0).put(0))
+                        .put("size", new JSONArray().put(1).put(1).put(1)));
+                selected = objects.length() - 1;
+            }
+            refresh();
+            save();
+        } catch (Exception e) {
+            toast("Model nahi laga: " + e.getMessage());
+        }
+    }
+
     private void togglePhysics() {
         if (selected < 0) return;
         JSONObject o = objects.optJSONObject(selected);
@@ -551,12 +573,13 @@ public class SceneEditorActivity extends DesktopActivity {
             else if (menu == 1) choose(new String[]{"Undo", "Redo", "Duplicate", "Delete"}, new Runnable[]{
                     () -> history(undo, redo), () -> history(redo, undo),
                     SceneEditorActivity.this::duplicate, SceneEditorActivity.this::delete});
+            else if (menu == 2) AnimationLibrary.show(SceneEditorActivity.this, root, SceneEditorActivity.this::useModel);
             else if (menu == 3) choose(new String[]{"Cube", "Sphere", "Plane"}, new Runnable[]{
                     () -> add("cube"), () -> add("sphere"), () -> add("plane")});
             else if (menu == 4) togglePhysics();
             else if (menu == 5) choose(new String[]{"Hierarchy", "Inspector"}, new Runnable[]{
                     () -> toggle(leftPane), () -> toggle(rightPane)});
-            else toast(menu == 2 ? "Assets baad me" : "Ghaseeto: camera, do ungli: zoom");
+            else toast("Ghaseeto: camera, do ungli: zoom");
         }
 
         @Override
