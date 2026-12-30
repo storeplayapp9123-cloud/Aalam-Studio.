@@ -160,6 +160,30 @@ public class SceneEditorActivity extends DesktopActivity {
         refresh();
     }
 
+    /** Game ka GDScript likhne ka box. Ye scene.json ke saath engine tak jata hai. */
+    private void editScript() {
+        final android.widget.EditText input = new android.widget.EditText(this);
+        input.setInputType(android.text.InputType.TYPE_CLASS_TEXT
+                | android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE
+                | android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+        input.setTypeface(android.graphics.Typeface.MONOSPACE);
+        input.setTextSize(12);
+        input.setMinLines(8);
+        input.setText(scene.optString("script",
+                "extends Node\n\nfunc _ready():\n    var t := Label.new()\n    t.text = \"Game shuru!\"\n"
+                + "    t.position = Vector2(40, 40)\n    add_child(t)\n\nfunc _process(delta):\n    pass\n"));
+        new android.app.AlertDialog.Builder(this)
+                .setTitle("game.gd")
+                .setView(input)
+                .setPositiveButton("Save", (d, w) -> {
+                    remember();
+                    try { scene.put("script", input.getText().toString()); } catch (Exception ignored) { }
+                    saveToast();
+                })
+                .setNegativeButton("Cancel", null)
+                .show();
+    }
+
     /** Download kiya hua model player par ya scene me lagata hai. */
     void useModel(String file, boolean asPlayer) {
         try {
@@ -593,7 +617,8 @@ public class SceneEditorActivity extends DesktopActivity {
             else if (menu == 2) AnimationLibrary.show(SceneEditorActivity.this, root, SceneEditorActivity.this::useModel);
             else if (menu == 3) choose(new String[]{"Cube", "Sphere", "Plane"}, new Runnable[]{
                     () -> add("cube"), () -> add("sphere"), () -> add("plane")});
-            else if (menu == 4) togglePhysics();
+            else if (menu == 4) choose(new String[]{"Physics", "Game script"}, new Runnable[]{
+                    SceneEditorActivity.this::togglePhysics, SceneEditorActivity.this::editScript});
             else if (menu == 5) choose(new String[]{"Hierarchy", "Inspector"}, new Runnable[]{
                     () -> toggle(leftPane), () -> toggle(rightPane)});
             else toast("Ghaseeto: camera, do ungli: zoom");
