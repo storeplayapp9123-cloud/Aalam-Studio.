@@ -47,6 +47,11 @@
             android:exported="false"
             android:screenOrientation="landscape"/>
 
+        <activity
+            android:name=".GodotStyleEditorActivity"
+            android:exported="false"
+            android:screenOrientation="landscape"/>
+
         <!-- Preview tab: full screen phone frame, Back button closes it -->
         <activity
             android:name=".AppPreviewActivity"
