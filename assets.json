@@ -1,0 +1,14 @@
+[
+  {
+    "name": "Tree",
+    "preview": "TREE_MP4_LINK",
+    "url": "TREE_GLB_LINK",
+    "file": "tree.glb"
+  },
+  {
+    "name": "House",
+    "preview": "HOUSE_MP4_LINK",
+    "url": "HOUSE_GLB_LINK",
+    "file": "house.glb"
+  }
+]
