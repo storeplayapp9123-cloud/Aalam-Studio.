@@ -1,0 +1,14 @@
+[
+  {
+    "name": "Coin sound",
+    "preview": "COIN_MP3_LINK",
+    "url": "COIN_MP3_LINK",
+    "file": "coin.mp3"
+  },
+  {
+    "name": "Background music",
+    "preview": "MUSIC_MP3_LINK",
+    "url": "MUSIC_MP3_LINK",
+    "file": "music.mp3"
+  }
+]
