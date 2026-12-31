@@ -212,6 +212,34 @@ public class SceneEditorActivity extends DesktopActivity {
         put(o, "physics", "dynamic".equals(o.optString("physics")) ? "static" : "dynamic");
     }
 
+    /** Light, camera, effect, AI aur UI ki settings scene.json me likhta hai. */
+    private void systems() {
+        choose(new String[]{"Light", "Camera", "Effect (chuna hua object)", "Dushman AI (chuna hua object)", "Screen UI"},
+                new Runnable[]{
+                        () -> pick(scene, "light", "day", "evening", "night"),
+                        () -> pick(scene, "camera", "follow", "far", "top"),
+                        () -> pickObject("effect", "none", "fire", "smoke", "rain", "explosion"),
+                        () -> pickObject("ai", "none", "follow_player"),
+                        () -> pick(scene, "ui", "none", "health", "score", "health_score")});
+    }
+
+    private void pickObject(String key, String... values) {
+        if (current() == null) toast("Pehle object chuno");
+        else pick(current(), key, values);
+    }
+
+    private void pick(JSONObject target, String key, String... values) {
+        Runnable[] actions = new Runnable[values.length];
+        for (int i = 0; i < values.length; i++) {
+            final String value = values[i];
+            actions[i] = () -> {
+                put(target, key, value);
+                if (save()) toast(key + ": " + value);
+            };
+        }
+        choose(values, actions);
+    }
+
     /** Status bar aur navigation buttons chhupao (swipe se thodi der ke liye dikhte hain). */
     @Override
     public void onWindowFocusChanged(boolean hasFocus) {
@@ -617,8 +645,9 @@ public class SceneEditorActivity extends DesktopActivity {
             else if (menu == 2) AnimationLibrary.show(SceneEditorActivity.this, root, SceneEditorActivity.this::useModel);
             else if (menu == 3) choose(new String[]{"Cube", "Sphere", "Plane"}, new Runnable[]{
                     () -> add("cube"), () -> add("sphere"), () -> add("plane")});
-            else if (menu == 4) choose(new String[]{"Physics", "Game script"}, new Runnable[]{
-                    SceneEditorActivity.this::togglePhysics, SceneEditorActivity.this::editScript});
+            else if (menu == 4) choose(new String[]{"Physics", "Game script", "Game systems"}, new Runnable[]{
+                    SceneEditorActivity.this::togglePhysics, SceneEditorActivity.this::editScript,
+                    SceneEditorActivity.this::systems});
             else if (menu == 5) choose(new String[]{"Hierarchy", "Inspector"}, new Runnable[]{
                     () -> toggle(leftPane), () -> toggle(rightPane)});
             else toast("Ghaseeto: camera, do ungli: zoom");
