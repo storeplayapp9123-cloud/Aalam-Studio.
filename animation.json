@@ -1,0 +1,20 @@
+[
+  {
+    "name": "Run",
+    "preview": "RUN_MP4_LINK",
+    "url": "RUN_GLB_LINK",
+    "file": "run.glb"
+  },
+  {
+    "name": "Jump",
+    "preview": "JUMP_MP4_LINK",
+    "url": "JUMP_GLB_LINK",
+    "file": "jump.glb"
+  },
+  {
+    "name": "Walk",
+    "preview": "WALK_MP4_LINK",
+    "url": "WALK_GLB_LINK",
+    "file": "walk.glb"
+  }
+]
