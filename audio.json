@@ -1,8 +1,8 @@
 [
   {
     "name": "Coin sound",
-    "preview": "COIN_MP3_LINK",
-    "url": "COIN_MP3_LINK",
+    "preview": "https://raw.githubusercontent.com/storeplayapp9123-cloud/Aalam-Studio./main/coin.mp3",
+    "url": "https://raw.githubusercontent.com/storeplayapp9123-cloud/Aalam-Studio./main/coin.mp3",
     "file": "coin.mp3"
   },
   {
