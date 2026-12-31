@@ -6,6 +6,8 @@
         android:protectionLevel="signature" />
     <uses-permission android:name="com.aalamstudio.permission.RUN_ENGINE" />
 
+    <uses-permission android:name="android.permission.INTERNET" />
+
     <queries>
         <package android:name="com.aalamstudio.compiler" />
         <package android:name="com.aalamstudio.engine" />
@@ -49,6 +51,16 @@
 
         <activity
             android:name=".GodotStyleEditorActivity"
+            android:exported="false"
+            android:screenOrientation="landscape"/>
+
+        <activity
+            android:name=".AnimationScreenActivity"
+            android:exported="false"
+            android:screenOrientation="landscape"/>
+
+        <activity
+            android:name=".ToolScreenActivity"
             android:exported="false"
             android:screenOrientation="landscape"/>
 
