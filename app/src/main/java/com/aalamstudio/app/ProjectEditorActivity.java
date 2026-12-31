@@ -1666,7 +1666,7 @@ public class ProjectEditorActivity extends DesktopActivity {
                 selectTab(tab);
                 if (tab == tabDesign && AalamEngine.isEngineProject(this, projectName)) {
                     saveCurrentFile();
-                    Intent i = new Intent(this, SceneEditorActivity.class);
+                    Intent i = new Intent(this, GodotStyleEditorActivity.class);
                     i.putExtra(SceneEditorActivity.EXTRA_ROOT, projectRoot.getAbsolutePath());
                     startActivity(i);
                     selectTab(tabCodeView);
