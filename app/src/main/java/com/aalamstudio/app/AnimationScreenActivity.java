@@ -106,18 +106,28 @@ public class AnimationScreenActivity extends DesktopActivity {
     private void open(JSONObject item) {
         detail.removeAllViews();
         text(detail, item.optString("name"));
-        VideoView video = new VideoView(this);
-        detail.addView(video, new LinearLayout.LayoutParams(-1,
-                getResources().getDisplayMetrics().heightPixels / 2));
-        MediaController controls = new MediaController(this);
-        controls.setAnchorView(video);
-        video.setMediaController(controls);
-        video.setVideoURI(Uri.parse(item.optString("preview")));
-        video.setOnPreparedListener(p -> {
-            p.setLooping(true);
-            video.start();
-            controls.show(0);
-        });
+        String preview = item.optString("preview").trim();
+        if (preview.startsWith("http")) {
+            VideoView video = new VideoView(this);
+            detail.addView(video, new LinearLayout.LayoutParams(-1,
+                    getResources().getDisplayMetrics().heightPixels / 2));
+            MediaController controls = new MediaController(this);
+            controls.setAnchorView(video);
+            video.setMediaController(controls);
+            video.setOnPreparedListener(p -> {
+                p.setLooping(true);
+                video.start();
+                controls.show(0);
+            });
+            video.setOnErrorListener((p, what, extra) -> {
+                video.setVisibility(android.view.View.GONE);
+                Toast.makeText(this, "Preview nahi chala", Toast.LENGTH_SHORT).show();
+                return true;
+            });
+            video.setVideoURI(Uri.parse(preview));
+        } else {
+            text(detail, "Preview nahi hai");
+        }
         Button get = new Button(this);
         get.setText(kind.equals("audio") ? "Download" : "Download aur scene me jodo");
         get.setOnClickListener(v -> download(item, get));
