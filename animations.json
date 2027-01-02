@@ -1,20 +1,8 @@
 [
   {
-    "name": "Run",
-    "preview": "RUN_MP4_LINK",
-    "url": "RUN_GLB_LINK",
-    "file": "run.glb"
-  },
-  {
-    "name": "Jump",
-    "preview": "https://raw.githubusercontent.com/storeplayapp9123-cloud/Aalam-Studio./main/character.glb
-    "url": "
-    "file": "Character.glb"
-  },
-  {
-    "name": "Walk",
-    "preview": "WALK_MP4_LINK",
-    "url": "WALK_GLB_LINK",
-    "file": "walk.glb"
+    "name": "Universal Animations",
+    "preview": "",
+    "url": "https://raw.githubusercontent.com/storeplayapp9123-cloud/Aalam-Studio./main/UAL1_Standard.glb",
+    "file": "UAL1_Standard.glb"
   }
 ]
