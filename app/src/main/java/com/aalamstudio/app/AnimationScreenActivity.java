@@ -1,9 +1,13 @@
 package com.aalamstudio.app;
 
+import android.graphics.Bitmap;
+import android.media.MediaMetadataRetriever;
 import android.net.Uri;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
+import android.view.Gravity;
+import android.view.View;
 import android.widget.*;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -20,7 +24,12 @@ public class AnimationScreenActivity extends DesktopActivity {
 
     private File root;
     private JSONArray items = new JSONArray();
-    private LinearLayout list, detail;
+    private LinearLayout list;
+    private FrameLayout playing;
+    private View playingCover;
+    private final java.util.Map<String, Bitmap> thumbs = new java.util.HashMap<>();
+    private final java.util.concurrent.ExecutorService loader =
+            java.util.concurrent.Executors.newFixedThreadPool(2);
     private EditText search;
 
     @Override
@@ -39,16 +48,10 @@ public class AnimationScreenActivity extends DesktopActivity {
         search.setHintTextColor(0xFF888888);
         page.addView(search);
 
-        LinearLayout body = new LinearLayout(this);
         list = column();
-        detail = column();
-        ScrollView left = new ScrollView(this);
-        left.addView(list);
-        ScrollView right = new ScrollView(this);
-        right.addView(detail);
-        body.addView(left, new LinearLayout.LayoutParams(0, -1, 1));
-        body.addView(right, new LinearLayout.LayoutParams(0, -1, 2));
-        page.addView(body, new LinearLayout.LayoutParams(-1, 0, 1));
+        ScrollView feed = new ScrollView(this);
+        feed.addView(list);
+        page.addView(feed, new LinearLayout.LayoutParams(-1, 0, 1));
         setContentView(page);
 
         search.addTextChangedListener(new TextWatcher() {
@@ -93,45 +96,136 @@ public class AnimationScreenActivity extends DesktopActivity {
     }
 
     private void show() {
+        stopVideo();
         list.removeAllViews();
         String q = search.getText().toString().toLowerCase();
+        LinearLayout row = null;
         for (int i = 0; i < items.length(); i++) {
             JSONObject item = items.optJSONObject(i);
             if (item == null || !item.optString("name").toLowerCase().contains(q)) continue;
-            text(list, "▶  " + item.optString("name")).setOnClickListener(v -> open(item));
+            if (row == null || row.getChildCount() == 2) {
+                row = new LinearLayout(this);
+                list.addView(row, new LinearLayout.LayoutParams(-1, -2));
+            }
+            row.addView(card(item), cardSize());
         }
-        if (list.getChildCount() == 0) text(list, "Kuch nahi mila");
+        if (row == null) text(list, "Kuch nahi mila");
+        else if (row.getChildCount() == 1) row.addView(new View(this), cardSize());
     }
 
-    private void open(JSONObject item) {
-        detail.removeAllViews();
-        text(detail, item.optString("name"));
+    private LinearLayout.LayoutParams cardSize() {
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, -2, 1);
+        p.setMargins(12, 12, 12, 12);
+        return p;
+    }
+
+    private LinearLayout card(JSONObject item) {
+        LinearLayout card = column();
+        card.setBackgroundColor(0xFF2A3038);
+
+        int height = (getResources().getDisplayMetrics().widthPixels / 2) * 9 / 16;
+        FrameLayout screen = new FrameLayout(this);
+        screen.setBackgroundColor(0xFF000000);
+        card.addView(screen, new LinearLayout.LayoutParams(-1, height));
+
+        FrameLayout cover = new FrameLayout(this);
+        ImageView image = new ImageView(this);
+        image.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        cover.addView(image, new FrameLayout.LayoutParams(-1, -1));
+        TextView play = new TextView(this);
+        play.setText("\u25B6");
+        play.setTextSize(36);
+        play.setTextColor(0xFFFFFFFF);
+        play.setShadowLayer(8, 0, 0, 0xFF000000);
+        cover.addView(play, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER));
+        screen.addView(cover, new FrameLayout.LayoutParams(-1, -1));
+
         String preview = item.optString("preview").trim();
-        if (preview.startsWith("http")) {
-            VideoView video = new VideoView(this);
-            detail.addView(video, new LinearLayout.LayoutParams(-1,
-                    getResources().getDisplayMetrics().heightPixels / 2));
-            MediaController controls = new MediaController(this);
-            controls.setAnchorView(video);
-            video.setMediaController(controls);
-            video.setOnPreparedListener(p -> {
-                p.setLooping(true);
-                video.start();
-                controls.show(0);
-            });
-            video.setOnErrorListener((p, what, extra) -> {
-                video.setVisibility(android.view.View.GONE);
-                Toast.makeText(this, "Preview nahi chala", Toast.LENGTH_SHORT).show();
-                return true;
-            });
-            video.setVideoURI(Uri.parse(preview));
-        } else {
-            text(detail, "Preview nahi hai");
-        }
+        screen.setOnClickListener(v -> play(screen, cover, preview));
+        loadThumb(preview, image);
+
+        TextView name = text(card, item.optString("name").replace('_', ' '));
+        name.setTextSize(16);
+
         Button get = new Button(this);
         get.setText(kind.equals("audio") ? "Download" : "Download aur scene me jodo");
         get.setOnClickListener(v -> download(item, get));
-        detail.addView(get);
+        card.addView(get);
+        return card;
+    }
+
+    private void play(FrameLayout screen, View cover, String preview) {
+        if (playing == screen) {
+            stopVideo();
+            return;
+        }
+        stopVideo();
+        if (!preview.startsWith("http")) {
+            Toast.makeText(this, "Preview nahi hai", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        VideoView video = new VideoView(this);
+        screen.addView(video, 0, new FrameLayout.LayoutParams(-1, -1, Gravity.CENTER));
+        playing = screen;
+        playingCover = cover;
+        video.setOnPreparedListener(p -> {
+            p.setLooping(true);
+            cover.setVisibility(View.INVISIBLE);
+            video.start();
+        });
+        video.setOnErrorListener((p, what, extra) -> {
+            stopVideo();
+            Toast.makeText(this, "Preview nahi chala", Toast.LENGTH_SHORT).show();
+            return true;
+        });
+        video.setVideoURI(Uri.parse(preview));
+    }
+
+    private void stopVideo() {
+        if (playing == null) return;
+        View v = playing.getChildAt(0);
+        if (v instanceof VideoView) {
+            ((VideoView) v).stopPlayback();
+            playing.removeView(v);
+        }
+        playingCover.setVisibility(View.VISIBLE);
+        playing = null;
+        playingCover = null;
+    }
+
+    private void loadThumb(String url, ImageView image) {
+        if (!url.startsWith("http")) return;
+        Bitmap cached = thumbs.get(url);
+        if (cached != null) {
+            image.setImageBitmap(cached);
+            return;
+        }
+        loader.execute(() -> {
+            MediaMetadataRetriever r = new MediaMetadataRetriever();
+            try {
+                r.setDataSource(url, new java.util.HashMap<String, String>());
+                Bitmap frame = r.getFrameAtTime(0);
+                if (frame != null) runOnUiThread(() -> {
+                    thumbs.put(url, frame);
+                    image.setImageBitmap(frame);
+                });
+            } catch (Exception ignored) {
+            } finally {
+                try { r.release(); } catch (Exception ignored) { }
+            }
+        });
+    }
+
+    @Override
+    protected void onPause() {
+        stopVideo();
+        super.onPause();
+    }
+
+    @Override
+    protected void onDestroy() {
+        loader.shutdownNow();
+        super.onDestroy();
     }
 
     private void download(JSONObject item, Button button) {
