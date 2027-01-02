@@ -1,0 +1,104 @@
+name: Animation Previews
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  previews:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tools install
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb ffmpeg libgl1-mesa-dri
+          wget -q https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip
+          unzip -q Godot_v4.3-stable_linux.x86_64.zip
+      - name: Frames banao
+        run: |
+          mkdir -p /tmp/proj /tmp/frames
+          touch /tmp/proj/project.godot
+          cat > /tmp/proj/render.gd <<'EOF'
+          extends SceneTree
+          const FPS := 24
+
+          func _initialize():
+          	_run()
+
+          func _run():
+          	var args := OS.get_cmdline_user_args()
+          	var doc := GLTFDocument.new()
+          	var state := GLTFState.new()
+          	if doc.append_from_file(args[0], state) != OK:
+          		printerr("GLB load nahi hui")
+          		quit(1)
+          		return
+          	var model := doc.generate_scene(state)
+          	await process_frame
+          	root.size = Vector2i(640, 480)
+          	root.add_child(model)
+          	var cam := Camera3D.new()
+          	root.add_child(cam)
+          	cam.look_at_from_position(Vector3(2.0, 1.4, 2.8), Vector3(0, 0.9, 0))
+          	cam.current = true
+          	var sun := DirectionalLight3D.new()
+          	sun.rotation_degrees = Vector3(-45, 30, 0)
+          	root.add_child(sun)
+          	var env := WorldEnvironment.new()
+          	env.environment = Environment.new()
+          	env.environment.background_mode = Environment.BG_COLOR
+          	env.environment.background_color = Color("1d2229")
+          	env.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+          	env.environment.ambient_light_color = Color(0.6, 0.6, 0.6)
+          	root.add_child(env)
+          	var players := model.find_children("*", "AnimationPlayer", true, false)
+          	if players.is_empty():
+          		printerr("Is file me animation nahi hai")
+          		quit(1)
+          		return
+          	var player: AnimationPlayer = players[0]
+          	player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+          	for anim in player.get_animation_list():
+          		if anim == "RESET" or "TPose" in anim:
+          			continue
+          		var dir: String = args[1] + "/" + anim.validate_filename()
+          		DirAccess.make_dir_recursive_absolute(dir)
+          		var frames: int = max(1, int(ceil(player.get_animation(anim).length * FPS)))
+          		player.play(anim)
+          		for i in frames:
+          			player.seek(float(i) / FPS, true)
+          			await process_frame
+          			await RenderingServer.frame_post_draw
+          			root.get_texture().get_image().save_png("%s/%04d.png" % [dir, i])
+          		print(anim)
+          	quit()
+          EOF
+          xvfb-run -a -s "-screen 0 1280x720x24" ./Godot_v4.3-stable_linux.x86_64 \
+            --rendering-driver opengl3 --audio-driver Dummy --path /tmp/proj \
+            -s /tmp/proj/render.gd -- "$PWD/UAL1_Standard.glb" /tmp/frames
+      - name: MP4 aur list banao
+        run: |
+          rm -rf previews && mkdir previews
+          for d in /tmp/frames/*/; do
+            n=$(basename "$d")
+            ffmpeg -loglevel error -y -framerate 24 -i "$d%04d.png" \
+              -c:v libx264 -profile:v baseline -pix_fmt yuv420p "previews/$n.mp4"
+          done
+          python3 - <<'EOF'
+          import glob, json, os
+          base = "https://raw.githubusercontent.com/storeplayapp9123-cloud/Aalam-Studio./main/"
+          items = []
+          for p in sorted(glob.glob("previews/*.mp4")):
+              items.append({"name": os.path.basename(p)[:-4], "preview": base + p,
+                            "url": base + "UAL1_Standard.glb", "file": "UAL1_Standard.glb"})
+          assert items, "koi preview nahi bana"
+          json.dump(items, open("animations.json", "w"), indent=2)
+          EOF
+      - name: Commit
+        run: |
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+          git add previews animations.json
+          git commit -m "Animation previews"
+          git pull --rebase
+          git push
