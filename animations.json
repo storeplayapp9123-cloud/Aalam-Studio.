@@ -1,7 +1,253 @@
 [
   {
-    "name": "Universal Animations",
-    "preview": "",
+    "name": "Crouch_Fwd_Loop",
+    "preview": "https://raw.githubusercontent.com/storeplayapp9123-cloud/Aalam-Studio./main/previews/Crouch_Fwd_Loop.mp4",
+    "url": "https://raw.githubusercontent.com/storeplayapp9123-cloud/Aalam-Studio./main/UAL1_Standard.glb",
+    "file": "UAL1_Standard.glb"
+  },
+  {
+    "name": "Crouch_Idle_Loop",
+    "preview": "https://raw.githubusercontent.com/storeplayapp9123-cloud/Aalam-Studio./main/previews/Crouch_Idle_Loop.mp4",
+    "url": "https://raw.githubusercontent.com/storeplayapp9123-cloud/Aalam-Studio./main/UAL1_Standard.glb",
+    "file": "UAL1_Standard.glb"
+  },
+  {
+    "name": "Dance_Loop",
+    "preview": "https://raw.githubusercontent.com/storeplayapp9123-cloud/Aalam-Studio./main/previews/Dance_Loop.mp4",
+    "url": "https://raw.githubusercontent.com/storeplayapp9123-cloud/Aalam-Studio./main/UAL1_Standard.glb",
+    "file": "UAL1_Standard.glb"
+  },
+  {
+    "name": "Death01",
+    "preview": "https://raw.githubusercontent.com/storeplayapp9123-cloud/Aalam-Studio./main/previews/Death01.mp4",
+    "url": "https://raw.githubusercontent.com/storeplayapp9123-cloud/Aalam-Studio./main/UAL1_Standard.glb",
+    "file": "UAL1_Standard.glb"
+  },
+  {
+    "name": "Driving_Loop",
+    "preview": "https://raw.githubusercontent.com/storeplayapp9123-cloud/Aalam-Studio./main/previews/Driving_Loop.mp4",
+    "url": "https://raw.githubusercontent.com/storeplayapp9123-cloud/Aalam-Studio./main/UAL1_Standard.glb",
+    "file": "UAL1_Standard.glb"
+  },
+  {
+    "name": "Fixing_Kneeling",
+    "preview": "https://raw.githubusercontent.com/storeplayapp9123-cloud/Aalam-Studio./main/previews/Fixing_Kneeling.mp4",
+    "url": "https://raw.githubusercontent.com/storeplayapp9123-cloud/Aalam-Studio./main/UAL1_Standard.glb",
+    "file": "UAL1_Standard.glb"
+  },
+  {
+    "name": "Hit_Chest",
+    "preview": "https://raw.githubusercontent.com/storeplayapp9123-cloud/Aalam-Studio./main/previews/Hit_Chest.mp4",
+    "url": "https://raw.githubusercontent.com/storeplayapp9123-cloud/Aalam-Studio./main/UAL1_Standard.glb",
+    "file": "UAL1_Standard.glb"
+  },
+  {
+    "name": "Hit_Head",
+    "preview": "https://raw.githubusercontent.com/storeplayapp9123-cloud/Aalam-Studio./main/previews/Hit_Head.mp4",
+    "url": "https://raw.githubusercontent.com/storeplayapp9123-cloud/Aalam-Studio./main/UAL1_Standard.glb",
+    "file": "UAL1_Standard.glb"
+  },
+  {
+    "name": "Idle_Loop",
+    "preview": "https://raw.githubusercontent.com/storeplayapp9123-cloud/Aalam-Studio./main/previews/Idle_Loop.mp4",
+    "url": "https://raw.githubusercontent.com/storeplayapp9123-cloud/Aalam-Studio./main/UAL1_Standard.glb",
+    "file": "UAL1_Standard.glb"
+  },
+  {
+    "name": "Idle_Talking_Loop",
+    "preview": "https://raw.githubusercontent.com/storeplayapp9123-cloud/Aalam-Studio./main/previews/Idle_Talking_Loop.mp4",
+    "url": "https://raw.githubusercontent.com/storeplayapp9123-cloud/Aalam-Studio./main/UAL1_Standard.glb",
+    "file": "UAL1_Standard.glb"
+  },
+  {
+    "name": "Idle_Torch_Loop",
+    "preview": "https://raw.githubusercontent.com/storeplayapp9123-cloud/Aalam-Studio./main/previews/Idle_Torch_Loop.mp4",
+    "url": "https://raw.githubusercontent.com/storeplayapp9123-cloud/Aalam-Studio./main/UAL1_Standard.glb",
+    "file": "UAL1_Standard.glb"
+  },
+  {
+    "name": "Interact",
+    "preview": "https://raw.githubusercontent.com/storeplayapp9123-cloud/Aalam-Studio./main/previews/Interact.mp4",
+    "url": "https://raw.githubusercontent.com/storeplayapp9123-cloud/Aalam-Studio./main/UAL1_Standard.glb",
+    "file": "UAL1_Standard.glb"
+  },
+  {
+    "name": "Jog_Fwd_Loop",
+    "preview": "https://raw.githubusercontent.com/storeplayapp9123-cloud/Aalam-Studio./main/previews/Jog_Fwd_Loop.mp4",
+    "url": "https://raw.githubusercontent.com/storeplayapp9123-cloud/Aalam-Studio./main/UAL1_Standard.glb",
+    "file": "UAL1_Standard.glb"
+  },
+  {
+    "name": "Jump_Land",
+    "preview": "https://raw.githubusercontent.com/storeplayapp9123-cloud/Aalam-Studio./main/previews/Jump_Land.mp4",
+    "url": "https://raw.githubusercontent.com/storeplayapp9123-cloud/Aalam-Studio./main/UAL1_Standard.glb",
+    "file": "UAL1_Standard.glb"
+  },
+  {
+    "name": "Jump_Loop",
+    "preview": "https://raw.githubusercontent.com/storeplayapp9123-cloud/Aalam-Studio./main/previews/Jump_Loop.mp4",
+    "url": "https://raw.githubusercontent.com/storeplayapp9123-cloud/Aalam-Studio./main/UAL1_Standard.glb",
+    "file": "UAL1_Standard.glb"
+  },
+  {
+    "name": "Jump_Start",
+    "preview": "https://raw.githubusercontent.com/storeplayapp9123-cloud/Aalam-Studio./main/previews/Jump_Start.mp4",
+    "url": "https://raw.githubusercontent.com/storeplayapp9123-cloud/Aalam-Studio./main/UAL1_Standard.glb",
+    "file": "UAL1_Standard.glb"
+  },
+  {
+    "name": "PickUp_Table",
+    "preview": "https://raw.githubusercontent.com/storeplayapp9123-cloud/Aalam-Studio./main/previews/PickUp_Table.mp4",
+    "url": "https://raw.githubusercontent.com/storeplayapp9123-cloud/Aalam-Studio./main/UAL1_Standard.glb",
+    "file": "UAL1_Standard.glb"
+  },
+  {
+    "name": "Pistol_Aim_Down",
+    "preview": "https://raw.githubusercontent.com/storeplayapp9123-cloud/Aalam-Studio./main/previews/Pistol_Aim_Down.mp4",
+    "url": "https://raw.githubusercontent.com/storeplayapp9123-cloud/Aalam-Studio./main/UAL1_Standard.glb",
+    "file": "UAL1_Standard.glb"
+  },
+  {
+    "name": "Pistol_Aim_Neutral",
+    "preview": "https://raw.githubusercontent.com/storeplayapp9123-cloud/Aalam-Studio./main/previews/Pistol_Aim_Neutral.mp4",
+    "url": "https://raw.githubusercontent.com/storeplayapp9123-cloud/Aalam-Studio./main/UAL1_Standard.glb",
+    "file": "UAL1_Standard.glb"
+  },
+  {
+    "name": "Pistol_Aim_Up",
+    "preview": "https://raw.githubusercontent.com/storeplayapp9123-cloud/Aalam-Studio./main/previews/Pistol_Aim_Up.mp4",
+    "url": "https://raw.githubusercontent.com/storeplayapp9123-cloud/Aalam-Studio./main/UAL1_Standard.glb",
+    "file": "UAL1_Standard.glb"
+  },
+  {
+    "name": "Pistol_Idle_Loop",
+    "preview": "https://raw.githubusercontent.com/storeplayapp9123-cloud/Aalam-Studio./main/previews/Pistol_Idle_Loop.mp4",
+    "url": "https://raw.githubusercontent.com/storeplayapp9123-cloud/Aalam-Studio./main/UAL1_Standard.glb",
+    "file": "UAL1_Standard.glb"
+  },
+  {
+    "name": "Pistol_Reload",
+    "preview": "https://raw.githubusercontent.com/storeplayapp9123-cloud/Aalam-Studio./main/previews/Pistol_Reload.mp4",
+    "url": "https://raw.githubusercontent.com/storeplayapp9123-cloud/Aalam-Studio./main/UAL1_Standard.glb",
+    "file": "UAL1_Standard.glb"
+  },
+  {
+    "name": "Pistol_Shoot",
+    "preview": "https://raw.githubusercontent.com/storeplayapp9123-cloud/Aalam-Studio./main/previews/Pistol_Shoot.mp4",
+    "url": "https://raw.githubusercontent.com/storeplayapp9123-cloud/Aalam-Studio./main/UAL1_Standard.glb",
+    "file": "UAL1_Standard.glb"
+  },
+  {
+    "name": "Punch_Cross",
+    "preview": "https://raw.githubusercontent.com/storeplayapp9123-cloud/Aalam-Studio./main/previews/Punch_Cross.mp4",
+    "url": "https://raw.githubusercontent.com/storeplayapp9123-cloud/Aalam-Studio./main/UAL1_Standard.glb",
+    "file": "UAL1_Standard.glb"
+  },
+  {
+    "name": "Punch_Jab",
+    "preview": "https://raw.githubusercontent.com/storeplayapp9123-cloud/Aalam-Studio./main/previews/Punch_Jab.mp4",
+    "url": "https://raw.githubusercontent.com/storeplayapp9123-cloud/Aalam-Studio./main/UAL1_Standard.glb",
+    "file": "UAL1_Standard.glb"
+  },
+  {
+    "name": "Push_Loop",
+    "preview": "https://raw.githubusercontent.com/storeplayapp9123-cloud/Aalam-Studio./main/previews/Push_Loop.mp4",
+    "url": "https://raw.githubusercontent.com/storeplayapp9123-cloud/Aalam-Studio./main/UAL1_Standard.glb",
+    "file": "UAL1_Standard.glb"
+  },
+  {
+    "name": "Roll",
+    "preview": "https://raw.githubusercontent.com/storeplayapp9123-cloud/Aalam-Studio./main/previews/Roll.mp4",
+    "url": "https://raw.githubusercontent.com/storeplayapp9123-cloud/Aalam-Studio./main/UAL1_Standard.glb",
+    "file": "UAL1_Standard.glb"
+  },
+  {
+    "name": "Sitting_Enter",
+    "preview": "https://raw.githubusercontent.com/storeplayapp9123-cloud/Aalam-Studio./main/previews/Sitting_Enter.mp4",
+    "url": "https://raw.githubusercontent.com/storeplayapp9123-cloud/Aalam-Studio./main/UAL1_Standard.glb",
+    "file": "UAL1_Standard.glb"
+  },
+  {
+    "name": "Sitting_Exit",
+    "preview": "https://raw.githubusercontent.com/storeplayapp9123-cloud/Aalam-Studio./main/previews/Sitting_Exit.mp4",
+    "url": "https://raw.githubusercontent.com/storeplayapp9123-cloud/Aalam-Studio./main/UAL1_Standard.glb",
+    "file": "UAL1_Standard.glb"
+  },
+  {
+    "name": "Sitting_Idle_Loop",
+    "preview": "https://raw.githubusercontent.com/storeplayapp9123-cloud/Aalam-Studio./main/previews/Sitting_Idle_Loop.mp4",
+    "url": "https://raw.githubusercontent.com/storeplayapp9123-cloud/Aalam-Studio./main/UAL1_Standard.glb",
+    "file": "UAL1_Standard.glb"
+  },
+  {
+    "name": "Sitting_Talking_Loop",
+    "preview": "https://raw.githubusercontent.com/storeplayapp9123-cloud/Aalam-Studio./main/previews/Sitting_Talking_Loop.mp4",
+    "url": "https://raw.githubusercontent.com/storeplayapp9123-cloud/Aalam-Studio./main/UAL1_Standard.glb",
+    "file": "UAL1_Standard.glb"
+  },
+  {
+    "name": "Spell_Simple_Enter",
+    "preview": "https://raw.githubusercontent.com/storeplayapp9123-cloud/Aalam-Studio./main/previews/Spell_Simple_Enter.mp4",
+    "url": "https://raw.githubusercontent.com/storeplayapp9123-cloud/Aalam-Studio./main/UAL1_Standard.glb",
+    "file": "UAL1_Standard.glb"
+  },
+  {
+    "name": "Spell_Simple_Exit",
+    "preview": "https://raw.githubusercontent.com/storeplayapp9123-cloud/Aalam-Studio./main/previews/Spell_Simple_Exit.mp4",
+    "url": "https://raw.githubusercontent.com/storeplayapp9123-cloud/Aalam-Studio./main/UAL1_Standard.glb",
+    "file": "UAL1_Standard.glb"
+  },
+  {
+    "name": "Spell_Simple_Idle_Loop",
+    "preview": "https://raw.githubusercontent.com/storeplayapp9123-cloud/Aalam-Studio./main/previews/Spell_Simple_Idle_Loop.mp4",
+    "url": "https://raw.githubusercontent.com/storeplayapp9123-cloud/Aalam-Studio./main/UAL1_Standard.glb",
+    "file": "UAL1_Standard.glb"
+  },
+  {
+    "name": "Spell_Simple_Shoot",
+    "preview": "https://raw.githubusercontent.com/storeplayapp9123-cloud/Aalam-Studio./main/previews/Spell_Simple_Shoot.mp4",
+    "url": "https://raw.githubusercontent.com/storeplayapp9123-cloud/Aalam-Studio./main/UAL1_Standard.glb",
+    "file": "UAL1_Standard.glb"
+  },
+  {
+    "name": "Sprint_Loop",
+    "preview": "https://raw.githubusercontent.com/storeplayapp9123-cloud/Aalam-Studio./main/previews/Sprint_Loop.mp4",
+    "url": "https://raw.githubusercontent.com/storeplayapp9123-cloud/Aalam-Studio./main/UAL1_Standard.glb",
+    "file": "UAL1_Standard.glb"
+  },
+  {
+    "name": "Swim_Fwd_Loop",
+    "preview": "https://raw.githubusercontent.com/storeplayapp9123-cloud/Aalam-Studio./main/previews/Swim_Fwd_Loop.mp4",
+    "url": "https://raw.githubusercontent.com/storeplayapp9123-cloud/Aalam-Studio./main/UAL1_Standard.glb",
+    "file": "UAL1_Standard.glb"
+  },
+  {
+    "name": "Swim_Idle_Loop",
+    "preview": "https://raw.githubusercontent.com/storeplayapp9123-cloud/Aalam-Studio./main/previews/Swim_Idle_Loop.mp4",
+    "url": "https://raw.githubusercontent.com/storeplayapp9123-cloud/Aalam-Studio./main/UAL1_Standard.glb",
+    "file": "UAL1_Standard.glb"
+  },
+  {
+    "name": "Sword_Attack",
+    "preview": "https://raw.githubusercontent.com/storeplayapp9123-cloud/Aalam-Studio./main/previews/Sword_Attack.mp4",
+    "url": "https://raw.githubusercontent.com/storeplayapp9123-cloud/Aalam-Studio./main/UAL1_Standard.glb",
+    "file": "UAL1_Standard.glb"
+  },
+  {
+    "name": "Sword_Idle",
+    "preview": "https://raw.githubusercontent.com/storeplayapp9123-cloud/Aalam-Studio./main/previews/Sword_Idle.mp4",
+    "url": "https://raw.githubusercontent.com/storeplayapp9123-cloud/Aalam-Studio./main/UAL1_Standard.glb",
+    "file": "UAL1_Standard.glb"
+  },
+  {
+    "name": "Walk_Formal_Loop",
+    "preview": "https://raw.githubusercontent.com/storeplayapp9123-cloud/Aalam-Studio./main/previews/Walk_Formal_Loop.mp4",
+    "url": "https://raw.githubusercontent.com/storeplayapp9123-cloud/Aalam-Studio./main/UAL1_Standard.glb",
+    "file": "UAL1_Standard.glb"
+  },
+  {
+    "name": "Walk_Loop",
+    "preview": "https://raw.githubusercontent.com/storeplayapp9123-cloud/Aalam-Studio./main/previews/Walk_Loop.mp4",
     "url": "https://raw.githubusercontent.com/storeplayapp9123-cloud/Aalam-Studio./main/UAL1_Standard.glb",
     "file": "UAL1_Standard.glb"
   }
