@@ -148,7 +148,7 @@ public class AnimationScreenActivity extends DesktopActivity {
         name.setTextSize(16);
 
         Button get = new Button(this);
-        get.setText(kind.equals("audio") ? "Download" : "Download aur scene me jodo");
+        get.setText(kind.equals("audio") ? "Download" : "Download aur player par lagao");
         get.setOnClickListener(v -> download(item, get));
         card.addView(get);
         return card;
@@ -243,10 +243,12 @@ public class AnimationScreenActivity extends DesktopActivity {
                 if (!kind.equals("audio")) {
                 File file = new File(root, "scene.json");
                 JSONObject scene = new JSONObject(new String(Files.readAllBytes(file.toPath()), "UTF-8"));
-                scene.getJSONArray("objects").put(new JSONObject()
-                        .put("type", "model").put("file", name)
-                        .put("position", new JSONArray().put(0).put(0).put(0))
-                        .put("size", new JSONArray().put(1).put(1).put(1)));
+                JSONObject player = scene.optJSONObject("player");
+                if (player == null) player = new JSONObject();
+                String clip = item.getString("name");
+                String lower = clip.toLowerCase();
+                String slot = lower.contains("idle") ? "idle" : lower.contains("jump") ? "jump" : "walk";
+                scene.put("player", player.put("model", name).put(slot, clip));
                 Files.write(file.toPath(), scene.toString(2).getBytes("UTF-8"));
                 }
                 result = "Ho gaya";
